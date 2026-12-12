@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Direct and Inverse Proportion</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.big{direction:rtl;text-align:center;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
+.big .ltr{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Direct and Inverse Proportion</h1>
+  <p>ثابت التناسب، والقيمة الجديدة في التناسب الطردي والعكسي، وطريقة الوحدة في السعر، ومقارنة عرضين</p>
+</header>
+<main>
+
+<section>
+  <h2>1) تناسب طردي أو عكسي</h2>
+  <div class="grid">
+    <div><label for="kind">نوع التناسب</label>
+      <select id="kind">
+        <option value="direct">طردي (y = k x)</option>
+        <option value="inverse">عكسي (y = k / x)</option>
+      </select>
+    </div>
+    <div><label for="x1">الكمية المعروفة x</label><input id="x1" value="4"></div>
+    <div><label for="y1">القيمة المعروفة y</label><input id="y1" value="10"></div>
+    <div><label for="newx">الكمية الجديدة x</label><input id="newx" value="6"></div>
+  </div>
+  <button onclick="runProp()">احسب</button>
+  <div id="propout"></div>
+  <p class="hint">في الطردي الثابت k = y ÷ x، وفي العكسي k = x × y. لو ضاعفنا x في الطردي بتتضاعف y، وفي العكسي بتتنصّف.</p>
+</section>
+
+<section>
+  <h2>2) طريقة الوحدة في السعر</h2>
+  <div class="grid">
+    <div><label for="q2">الكمية المعروفة</label><input id="q2" value="4"></div>
+    <div><label for="p2">سعرها</label><input id="p2" value="10"></div>
+    <div><label for="w2">الكمية المطلوبة</label><input id="w2" value="7"></div>
+  </div>
+  <button onclick="runUnitary()">احسب</button>
+  <div id="unitout"></div>
+  <p class="hint">سعر الوحدة = السعر ÷ الكمية، وسعر الكمية المطلوبة = سعر الوحدة × الكمية.</p>
+</section>
+
+<section>
+  <h2>3) مقارنة عرضين</h2>
+  <div class="grid">
+    <div><label for="qa">كمية العرض الأول</label><input id="qa" value="4"></div>
+    <div><label for="pa">سعره</label><input id="pa" value="10"></div>
+    <div><label for="qb">كمية العرض التاني</label><input id="qb" value="10"></div>
+    <div><label for="pb">سعره</label><input id="pb" value="22"></div>
+  </div>
+  <button onclick="runCompare()">قارن</button>
+  <div id="cmpout"></div>
+  <p class="hint">المقارنة بسعر الوحدة مش بالسعر الكلي: العرض الأرخص للوحدة هو الأفضل، والفرق بيتحسب كنسبة.</p>
+</section>
+
+</main>
+<footer>Amer Karim — Direct and Inverse Proportion. كل رقم على الصفحة من lib.js نفسه الذي تشتغل عليه الاختبارات.</footer>
+<script src="lib.js"></script>
+<script>
+function num(id){var v=document.getElementById(id).value.trim();if(v===''){throw new Error('الحقل فاضي');}return Number(v);}
+function f(x){
+  if(!isFinite(x)) return '—';
+  return String(Math.round(x*1e6)/1e6);
+}
+function row(k,v){return '<tr><td>'+k+'</td><td class="num">'+v+'</td></tr>';}
+function fail(id,e){document.getElementById(id).innerHTML='<p class="err">'+e.message+'</p>';}
+function runProp(){
+  try{
+    var kind=document.getElementById('kind').value;
+    var x=num('x1'),y=num('y1'),nx=num('newx');
+    var c=kind==='direct'?Proportion.directConstant(x,y):Proportion.inverseConstant(x,y);
+    var v=kind==='direct'?Proportion.directValue({x:x,y:y,newX:nx}):Proportion.inverseValue({x:x,y:y,newX:nx});
+    document.getElementById('propout').innerHTML='<table>'+
+      row('نوع التناسب',c.kind)+
+      row('الثابت k',f(c.constant))+
+      row('القيمة الجديدة',f(v.value))+
+      row('نسبة تغير x',f(nx/x))+
+      row('نسبة تغير y',f(v.value/y))+
+      '</table>'+
+      '<p class="big">القيمة الجديدة <span class="ltr">'+f(v.value)+'</span></p>';
+  }catch(e){fail('propout',e);}
+}
+function runUnitary(){
+  try{
+    var u=Proportion.unitary({quantity:num('q2'),price:num('p2'),wanted:num('w2')});
+    document.getElementById('unitout').innerHTML='<table>'+
+      row('سعر الوحدة',f(u.unitPrice))+
+      row('سعر الكمية المطلوبة',f(u.total))+
+      '</table>';
+  }catch(e){fail('unitout',e);}
+}
+function runCompare(){
+  try{
+    var c=Proportion.compareDeals([{quantity:num('qa'),price:num('pa')},{quantity:num('qb'),price:num('pb')}]);
+    var html='<table><tr><th>العرض</th><th>الكمية</th><th>السعر</th><th>سعر الوحدة</th></tr>';
+    for(var i=0;i<c.rows.length;i++){
+      html+='<tr><td class="num">'+(i+1)+'</td><td class="num">'+f(c.rows[i].quantity)+'</td><td class="num">'+f(c.rows[i].price)+'</td><td class="num">'+f(c.rows[i].unitPrice)+'</td></tr>';
+    }
+    html+='</table><p class="big">الأفضل هو العرض <span class="ltr">'+c.best+'</span>'+(c.saving>0?' بفرق <span class="ltr">'+f(c.saving*100)+'%</span>':' بنفس سعر الوحدة')+'</p>';
+    document.getElementById('cmpout').innerHTML=html;
+  }catch(e){fail('cmpout',e);}
+}
+</script>
+</html>

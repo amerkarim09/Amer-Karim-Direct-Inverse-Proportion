@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-direct-inverse-proportion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Direct and inverse proportion by Amer Karim: the constant of proportionality, the value one quantity takes when the other changes, the unitary method for a price, and the unit price that makes two deals comparable",
+  "type": "commonjs",
+  "scripts": { "test": "node --test" },
+  "license": "MIT",
+  "author": "Amer Karim"
+}
